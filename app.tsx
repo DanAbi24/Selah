@@ -1,3 +1,5 @@
+import questions from './questions.json'
+import splits from './splits.json'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Sunrise,BookOpen,Bookmark,Check,ChevronRight,ChevronLeft,RotateCcw,NotebookPen,Flame,Route,Volume2,Square,Clock3,X} from 'lucide-react'
@@ -24,54 +26,88 @@ const icons=[Sunrise,Route,RotateCcw,NotebookPen,Bookmark]
 const key='selah.study.1'
 const dateId=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
 const dateText=(d:number,options:Intl.DateTimeFormatOptions)=>new Date(d*86400000).toLocaleDateString('en-GB',{...options,timeZone:'UTC'})
-type Data={start:number,done:number[],dates:number[],saved:number[],missed:string[],notes:Record<string,string>,resume?:{i:number,step:number,score:number}}
+type Data={avatar?:number,version?:number,start:number,done:number[],dates:number[],saved:number[],missed:string[],notes:Record<string,string>,resume?:{i:number,step:number,score:number}}
 function initial():Data{
- try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch{}
- return {start:dateId(),done:[],dates:[],saved:[],notes:{},missed:[]}
+ try{const raw=localStorage.getItem(key);if(raw){
+ const old=JSON.parse(raw)
+ if(old.version===2)return old
+ const missed=old.missed.map((id:string)=>{
+  const [i,k]=id.split('-').map(Number)
+  return i+'-'+(k===1?3:k===2?2:0)
+ })
+ return {...old,version:2,missed,resume:old.resume?{i:old.resume.i,step:0,score:0}:undefined}
+}}catch{}
+ return {version:2,start:dateId(),done:[],dates:[],saved:[],notes:{},missed:[]}
 }
 function reference(i:number,single=false){
  const r=readings[i]
  return r.book+' '+r.chapter+':'+(single?r.focus:r.start+'–'+(r.start+r.lines.length-1))
 }
 const verse=(i:number)=>readings[i].lines[readings[i].focus-readings[i].start]
-function shuffled(items:string[]){
- const copy=[...items]
- for(let n=copy.length-1;n>0;n--){
-  const m=Math.floor(Math.random()*(n+1))
-  ;[copy[n],copy[m]]=[copy[m],copy[n]]
- }
- if(copy.join()===items.join())copy.push(copy.shift()!)
- return copy
+const companions=['Moses’ serpent','Noah’s dove','Daniel’s lion','Elijah’s raven','Jonah’s great fish','Abraham’s ram']
+const origins=['Exodus 4:2–4','Genesis 8:11','Daniel 6:22','1 Kings 17:6','Jonah 1:17','Genesis 22:13']
+function Avatar({index,active=false}:{index:number,active?:boolean}){
+ return <span aria-hidden="true" className={'portrait animal'+index+(active?' alive':'')}>
+ {index===0&&<svg viewBox="0 0 100 100"><path d="M47 105L47 21Q47 -3 36 12L31 27" fill="none" stroke="#6b391d" strokeWidth="5" strokeLinecap="round"/></svg>}
+ <i style={{backgroundPosition:(index%3)*50+'% '+Math.floor(index/3)*100+'%'}}/></span>
 }
-function Exercise({id,advance}:{id:string,advance:(ok:boolean)=>void}){
- const [i,k]=id.split('-').map(Number),c=content[i],ordered=k===2
- const answers=ordered?c[8].split('|'):k===1?c.slice(5,8):c.slice(2,5)
- const [choices]=useState(()=>ordered?shuffled(answers):[...answers].sort(()=>Math.random()-.5))
- const [picked,pick]=useState<string[]>([])
+function Exercise({id,advance,avatar,reviewing=false}:{id:string,advance:(ok:boolean)=>void,avatar:number,reviewing?:boolean}){
+ const [i,k]=id.split('-').map(Number)
+ const recall=k===3,r=readings[i],c=content[i]
+ const edges=[0,...splits[i],r.lines.length]
+ const lines=r.lines.slice(edges[k],edges[k+1])
+ const first=r.start+edges[k],last=first+lines.length-1
+ const label=recall?reference(i,true):r.book+' '+r.chapter+':'+first+(first===last?'':'–'+last)
+ const question=questions[i].slice(k*4,k*4+4)
+ const correct=recall?c[5]:question[1]
+ const [choices]=useState(()=>{
+  const options=recall?c.slice(5,8):question.slice(1)
+  for(let n=options.length-1;n>0;n--){
+   const m=Math.floor(Math.random()*(n+1))
+   ;[options[n],options[m]]=[options[m],options[n]]
+  }
+  return options
+ })
+ const [picked,pick]=useState('')
  const [checked,check]=useState(false)
- const correct=ordered?picked.join()===answers.join():picked[0]===answers[0]
+ const [ready,show]=useState(recall)
+ const [playing,play]=useState(false)
+ const [failed,fail]=useState(false)
+ const audio=React.useRef<HTMLAudioElement>(null)
+ useEffect(()=>{
+  const player=audio.current
+  if(!player)return
+  player.play().catch(()=>play(false))
+  return ()=>player.pause()
+ },[])
+ const ok=picked===correct
+ const blank=verse(i).split(new RegExp('\\b'+correct+'\\b','i'))
  return <>
- <small>{['Reading comprehension','Verse recall','Sequence'][k]} · {reference(i)}</small>
- <h2>{ordered?'Arrange the events in passage order':k===1?'Complete the verse':c[1]}</h2>
- {k===1&&<blockquote>{verse(i).replace(new RegExp('\\b'+c[5]+'\\b','i'),' _____ ')}</blockquote>}
- {ordered&&<p>Tap each phrase in order. Tap a numbered phrase to undo it.</p>}
- <div className="answers">{choices.map((label,j)=>{
- const index=picked.indexOf(label)
- return <button key={label} disabled={checked} aria-pressed={index>=0} onClick={()=>pick(ordered?(index<0?[...picked,label]:picked.filter(x=>x!==label)):[label])}>
- <b>{ordered?(index<0?'·':index+1):String.fromCharCode(65+j)}</b>{label}</button>
- })}</div>
- {checked&&<div role="status" className={correct?'feedback':'feedback retry'}><b>{correct?'That’s right.':'Worth another look.'}</b><p>{ordered?answers.join(' → '):k===1?verse(i):answers[0]+'. '+readings[i].lines[evidence[i]]}</p>{!correct&&<span>Added to Review</span>}</div>}
- <button className="primary" disabled={picked.length!==(ordered?3:1)} onClick={()=>checked?advance(correct):check(true)}>{checked?'Continue':'Check answer'}</button>
+ <div className="speaker"><Avatar index={avatar} active={playing}/><div><small>{recall?'Verse recall':reviewing?'Listen again':'Listen · Part '+(k+1)+' of 3'}</small><h3>{label} · KJV</h3></div></div>
+ {!recall&&<>
+ <audio ref={audio} controls preload="auto" src={'audio/'+id+'.mp3'} onPlaying={()=>play(true)} onPause={()=>play(false)} onEnded={()=>{play(false);show(true)}} onError={()=>{fail(true);show(true)}}/>
+ {failed&&<p>Audio unavailable. Read the passage below.</p>}
+ <details open={failed||checked}><summary>Read passage</summary><div className="passage">{lines.map((line,n)=><p key={n}><sup>{first+n}</sup>{line}</p>)}</div></details>
+ {!ready&&<button className="primary" onClick={()=>{audio.current?.pause();show(true)}}>Show question</button>}
+ </>}
+ {ready&&<div className="reveal">
+ <h2>{recall?'Which word completes the verse?':question[0]}</h2>
+ {recall&&<blockquote>{blank[0]}<mark>{picked||'　　　 '}</mark>{blank.slice(1).join(correct)}</blockquote>}
+ <div className="answers">{choices.map((word,n)=><button disabled={checked} key={word} aria-pressed={picked===word} onClick={()=>pick(word)}><b>{String.fromCharCode(65+n)}</b>{word}</button>)}</div>
+ {checked&&<div role="status" className={ok?'feedback':'feedback retry'}><b>{ok?'That’s right.':'Answer · '+correct}</b><p>{recall?verse(i):label}</p>{!ok&&<span>Added to Review</span>}</div>}
+ <button className="primary" disabled={!picked} onClick={()=>{audio.current?.pause();checked?advance(ok):check(true)}}>{checked?(reviewing?'Continue':k<2?'Listen to next part':k===2?'Complete the verse':'Reflect'):'Check answer'}</button>
+ </div>}
  </>
 }
-const evidence=[4,1,0,3,0,2,2,3,0,0,2,1,3,4]
 function App(){
  const [data,set]=useState(initial)
  const [today,day]=useState(dateId)
  const [page,go]=useState(0)
  const [session,start]=useState<Data['resume']>()
  const [queue,review]=useState<string[]>([])
- const [sound,speak]=useState(false)
+ const [choosing,choose]=useState(data.avatar===undefined)
+ const [preview,select]=useState(data.avatar??0)
+ const avatar=data.avatar??0
  const [warning,warn]=useState(false)
  const [noteId,note]=useState<number|null>(null)
  const [summary,finish]=useState('')
@@ -85,17 +121,17 @@ function App(){
  while(data.dates.includes(today-streak-(complete?0:1)))streak++
  useEffect(()=>{const t=setInterval(()=>day(dateId()),15000);return()=>clearInterval(t)},[])
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{warn(true)}},[data])
- function stop(){window.speechSynthesis?.cancel();speak(false)}
- function navigate(n:number){stop();go(n);start(undefined);review([]);finish('');note(null);window.scrollTo(0,0)}
+
+ function navigate(n:number){go(n);start(undefined);review([]);finish('');note(null);window.scrollTo(0,0)}
  function launch(i:number){
   navigate(0)
   const run=data.resume?.i===i?data.resume:{i,step:0,score:0}
   set({...data,resume:run});start(run)
  }
  function advance(ok:boolean){
-  stop();window.scrollTo(0,0)
-  const id=queue[0]||current+'-'+(step-1)
-  const missed=step===0&&!queue.length?data.missed:data.missed.filter(x=>x!==id)
+  window.scrollTo(0,0)
+  const id=queue[0]||current+'-'+step
+  const missed=data.missed.filter(x=>x!==id)
   if(!ok&&!missed.includes(id))missed.push(id)
   if(queue.length){
    set({...data,missed});review(queue.slice(1))
@@ -103,7 +139,7 @@ function App(){
    return
   }
   if(!session)return
-  const next={...session,step:step+1,score:session.score+Number(ok&&step>0)}
+  const next={...session,step:step+1,score:session.score+Number(ok)}
   start(next);set({...data,missed,resume:next})
  }
  function completeStudy(){
@@ -111,7 +147,7 @@ function App(){
   const dates=[...new Set([...data.dates,dateId()])]
   const done=[...new Set([...data.done,current])]
   set({...data,dates,done,resume:undefined})
-  finish(content[current][0]+' · '+session.score+' of 3 correct')
+  finish(content[current][0]+' · '+session.score+' of 4 correct')
   start(undefined);window.scrollTo(0,0)
  }
  function save(i:number){
@@ -140,23 +176,23 @@ function App(){
  }
  const notes=Object.entries(data.notes).filter(([,v])=>v.trim()).sort(([a],[b])=>b.localeCompare(a))
  const studying=session||queue.length>0||summary
+ if(choosing)return <main className="chooser wrap">
+ <div className="brand"><BookOpen/> Selah</div>
+ <h1>Choose your companion</h1><p>Pick a character to join you through each reading. You can change it anytime.</p>
+ <div className="choices">{companions.map((name,i)=><button key={name} aria-pressed={preview===i} onClick={()=>select(i)}>
+ <Avatar index={i} active={preview===i}/><b>{name}</b><span>{origins[i]}</span>{preview===i&&<Check/>}</button>)}</div>
+ <button className="primary" onClick={()=>{set({...data,avatar:preview});choose(false)}}>Continue with {companions[preview]}</button>
+ </main>
  return <>
- <header><div className="wrap between"><button className="brand" onClick={()=>navigate(0)}><BookOpen/>Selah</button><nav>{pages.map((name,i)=>{const Icon=icons[i];return <button key={name} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon/>{name}</button>})}</nav><span className="fire"><Flame/>{streak} {streak===1?'day':'days'}</span></div></header>
+ <header><div className="wrap between"><button className="brand" onClick={()=>navigate(0)}><BookOpen/>Selah</button><nav>{pages.map((name,i)=>{const Icon=icons[i];return <button key={name} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon/>{name}</button>})}</nav><div className="between"><span className="fire"><Flame/>{streak} {streak===1?'day':'days'}</span><button className="avatarButton" aria-label="Change companion" onClick={()=>{select(avatar);choose(true)}}><Avatar index={avatar}/></button></div></div></header>
  {warning&&<p role="alert">Browser storage unavailable. Progress is temporary.</p>}
  <main className="wrap">
  {studying?<section className="lesson card">
  <div className="between"><button onClick={()=>navigate(queue.length?2:0)}><X/> Close</button>{session&&<span>Step {step+1} of 5</span>}</div>
  {session&&<progress value={step+1} max="5"/>}
- {summary?<div className="summary"><Check/><h2>{summary}</h2><p>{data.missed.length?data.missed.length===1?'One question is ready for review.':data.missed.length+' questions are ready for review.':'Your progress is saved on this device.'}</p><button className="primary" onClick={()=>navigate(data.missed.length?2:0)}>{data.missed.length?'Open review':'Back to Today'}</button></div>
- :queue.length?<><h3>Review · {queue.length} left</h3><Exercise key={queue[0]} id={queue[0]} advance={advance}/></>
- :step===0?<><div className="between"><small>{reference(current)} · KJV</small>{save(current)}</div><h2>{content[current][0]}</h2>
- {window.speechSynthesis&&<button className="listen" onClick={()=>{
- if(sound){stop();return}
- const u=new SpeechSynthesisUtterance(reading.lines.join(' '));u.lang='en-GB';u.rate=.9;u.onend=u.onerror=()=>speak(false);speak(true);window.speechSynthesis.speak(u)
- }}>{sound?<Square/>:<Volume2/>}{sound?'Stop reading':'Listen to passage'}</button>}
- <div className="passage">{reading.lines.map((line,i)=><p key={i}><sup>{reading.start+i}</sup>{line}</p>)}</div>
- <button className="primary" onClick={()=>advance(true)}>Begin exercises</button></>
- :step<4?<Exercise key={step} id={current+'-'+(step-1)} advance={advance}/>
+ {summary?<div className="summary"><Avatar index={avatar} active/><h2>{summary}</h2><p>{data.missed.length?data.missed.length===1?'One question is ready for review.':data.missed.length+' questions are ready for review.':'Your progress is saved on this device.'}</p><button className="primary" onClick={()=>navigate(data.missed.length?2:0)}>{data.missed.length?'Open review':'Back to Today'}</button></div>
+ :queue.length?<><h3>Review · {queue.length} left</h3><Exercise avatar={avatar} reviewing key={queue[0]} id={queue[0]} advance={advance}/></>
+ :step<4?<Exercise key={current+'-'+step} avatar={avatar} id={current+'-'+step} advance={advance}/>
  :<>{journal(current)}<button className="primary" onClick={completeStudy}>Finish lesson</button></>}
  </section>:<>
  <small>{dateText(today,{weekday:'long',day:'numeric',month:'long'})}</small>
@@ -164,8 +200,8 @@ function App(){
  <div className="layout"><div>
  {page===0&&<>
  <section className="hero"><small>Daily reading · {reference(daily)}</small><h2>{content[daily][0]}</h2>
- <div className="details"><Clock3/> 5 min <span/> 3 exercises</div>
- <button className="primary" onClick={()=>launch(daily)}>{data.resume?.i===daily?'Resume lesson':data.done.includes(daily)?'Revisit lesson':'Start lesson'}<ChevronRight/></button></section>
+ <div className="details"><Clock3/> 5 min <span/> 3 readings · 4 questions</div>
+ <button className="primary" onClick={()=>launch(daily)}>{data.resume?.i===daily?'Resume lesson':data.done.includes(daily)?'Revisit lesson':'Listen & learn'}<ChevronRight/></button></section>
  {data.resume&&data.resume.i!==daily&&<button className="resume" onClick={()=>launch(data.resume!.i)}>Resume {content[data.resume.i][0]}<ChevronRight/></button>}
  <div className="between sectionTitle"><h3>Study path</h3><button onClick={()=>navigate(1)}>All lessons <ChevronRight/></button></div>
  {path([daily,(daily+1)%14,(daily+2)%14])}</>}

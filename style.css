@@ -87,3 +87,40 @@ nav button{width:20%;font-size:12px;flex-direction:column;padding:12px 0}nav [ar
 .lesson .primary{width:100%}.passage p{font-size:21px}.sectionTitle{margin-top:27px}.brand{font-size:31px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.chooser.wrap{max-width:760px;text-align:center;padding:25px 0 46px}
+.chooser .brand{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:26px}
+.chooser h1{font-size:clamp(36px,5vw,52px);margin:0 0 10px}
+.chooser p{color:#4d655e;margin:0 0 24px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choices button{position:relative;flex-direction:column;gap:3px;background:#fffefa;border:1px solid #dce1d8;border-radius:19px;padding:17px 6px}
+.choices button[aria-pressed=true]{background:#e6efe7;box-shadow:inset 0 0 0 2px #236453}
+.choices button>svg{position:absolute;top:12px;right:12px;color:#236453}
+.choices button>span:last-of-type{font-size:13px;color:#60746a;font-weight:400}
+.portrait{position:relative;display:inline-block;isolation:isolate;width:clamp(80px,14vh,122px);flex:none;aspect-ratio:1;overflow:hidden;border-radius:50%;background:#ecc372}
+.portrait i,.portrait svg{position:absolute;inset:0;width:100%;height:100%}
+.portrait i{background:url(companions.webp);background-size:300% 200%;transform:scale(1.05)}
+.choices .portrait{margin-bottom:8px}
+.avatarButton .portrait{width:46px}.speaker .portrait{width:76px}
+.speaker{display:flex;align-items:center;gap:18px;margin:14px 0 22px}
+.speaker h3{margin-top:5px;font-size:24px}
+.chooser .primary{margin-top:22px}
+audio{display:block;width:100%;margin:12px auto 18px}
+details{background:#f2f5ee;border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+mark{background:#f5e5bf;border-bottom:2px solid #956a32;padding:2px 6px;color:var(--ink)}
+.reveal{animation:appear .4s ease}
+@media(prefers-reduced-motion:no-preference){
+ .alive i{animation:breathe 3s ease-in-out infinite}
+ .alive.animal0 i{animation:coil 4.4s ease-in-out infinite}
+ .alive.animal1 i{animation:soar 2.6s ease-in-out infinite}
+ .alive.animal2 i{animation:breathe 3.8s ease-in-out infinite}
+ .alive.animal3 i{animation:nod 2s ease-in-out infinite;transform-origin:45% 75%}
+ .alive.animal4 i{animation:breach 3.6s ease-in-out infinite}
+ .alive.animal5 i{animation:nod 3.5s ease-in-out infinite}
+ @keyframes coil{0%,100%{clip-path:inset(96% 0 0 0);transform:scale(1.05)}38%,85%{clip-path:inset(0);transform:scale(1.05)}60%{clip-path:inset(0);transform:scale(1.1) rotate(3deg)}}
+ @keyframes breathe{50%{transform:scale(1.15) translateY(-2%)}}
+ @keyframes soar{0%,100%{transform:scale(1.17) translate(-5%,5%)}50%{transform:scale(1.17) translate(5%,-5%) rotate(-5deg)}}
+ @keyframes nod{45%,70%{transform:scale(1.2) rotate(7deg)}}
+ @keyframes breach{0%,100%{transform:scale(1.3) translate(-7%,10%)}50%{transform:scale(1.22) translate(6%,-6%) rotate(-7deg)}}
+}
+@media(max-width:680px){.choices{grid-template-columns:repeat(2,1fr);gap:9px}.choices button{padding:11px 4px;font-size:14px}.choices .portrait{width:74px}.avatarButton .portrait{width:39px}.chooser .brand{margin-bottom:18px}.chooser .primary{margin-top:14px}.speaker .portrait{width:61px}.speaker h3{font-size:21px}.details{font-size:13px}}
