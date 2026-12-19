@@ -79,6 +79,7 @@ function App(){
  const current=session?.i??daily
  const step=session?.step??0
  const reading=readings[current]
+ 
  const complete=data.dates.includes(today)
  let streak=0
  while(data.dates.includes(today-streak-(complete?0:1)))streak++
@@ -146,7 +147,7 @@ function App(){
  {studying?<section className="lesson card">
  <div className="between"><button onClick={()=>navigate(queue.length?2:0)}><X/> Close</button>{session&&<span>Step {step+1} of 5</span>}</div>
  {session&&<progress value={step+1} max="5"/>}
- {summary?<div className="summary"><Check/><h2>{summary}</h2><p>{data.missed.length?data.missed.length+' questions are ready for review.':'Your progress is saved on this device.'}</p><button className="primary" onClick={()=>navigate(data.missed.length?2:0)}>{data.missed.length?'Open review':'Back to Today'}</button></div>
+ {summary?<div className="summary"><Check/><h2>{summary}</h2><p>{data.missed.length?data.missed.length===1?'One question is ready for review.':data.missed.length+' questions are ready for review.':'Your progress is saved on this device.'}</p><button className="primary" onClick={()=>navigate(data.missed.length?2:0)}>{data.missed.length?'Open review':'Back to Today'}</button></div>
  :queue.length?<><h3>Review · {queue.length} left</h3><Exercise key={queue[0]} id={queue[0]} advance={advance}/></>
  :step===0?<><div className="between"><small>{reference(current)} · KJV</small>{save(current)}</div><h2>{content[current][0]}</h2>
  {window.speechSynthesis&&<button className="listen" onClick={()=>{
@@ -169,7 +170,7 @@ function App(){
  <div className="between sectionTitle"><h3>Study path</h3><button onClick={()=>navigate(1)}>All lessons <ChevronRight/></button></div>
  {path([daily,(daily+1)%14,(daily+2)%14])}</>}
  {page===1&&<>{['Beginnings & promises','Wisdom & the words of Jesus'].map((name,i)=><section key={name}><h3>{name}</h3>{path(Array.from({length:7},(_,j)=>i*7+j))}</section>)}</>}
- {page===2&&<section className="card"><RotateCcw/><h2>{data.missed.length?data.missed.length+' questions to revisit':'Your review queue is clear'}</h2><p>Missed questions stay here until you answer them correctly.</p><button className="primary" onClick={()=>data.missed.length?review([...data.missed]):launch(daily)}>{data.missed.length?'Start review':'Practise today’s reading'}</button></section>}
+ {page===2&&<section className="card"><RotateCcw/><h2>{data.missed.length?data.missed.length===1?'One question to revisit':data.missed.length+' questions to revisit':'Your review queue is clear'}</h2><p>Missed questions stay here until you answer them correctly.</p><button className="primary" onClick={()=>data.missed.length?review([...data.missed]):launch(daily)}>{data.missed.length?'Start review':'Practise today’s reading'}</button></section>}
  {page===3&&<><section className="card">{noteId===null?<><h3>Today’s reflection</h3><p>{content[daily][9]}</p><button className="primary" onClick={()=>note(daily)}>Write a reflection</button></>:<>{journal(noteId)}<button className="primary" onClick={()=>note(null)}>Done</button></>}</section>
  {notes.map(([k,v])=><section className="card entry" key={k}><small>{dateText(+k.split('-')[0],{dateStyle:'medium'})} · {reference(+k.split('-')[1])}</small><p>{v}</p></section>)}</>}
  {page===4&&(!data.saved.length?<div className="card"><Bookmark/><h2>Keep a verse close</h2><p>Use the bookmark on a daily verse to save it here.</p></div>:data.saved.map(i=><section className="card" key={i}><div className="between"><b>{reference(i,true)}</b>{save(i)}</div><blockquote>{verse(i)}</blockquote><button onClick={()=>launch(i)}>Read in context <ChevronRight/></button></section>))}
