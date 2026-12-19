@@ -1,0 +1,180 @@
+[
+  {
+    "book": "Genesis",
+    "chapter": 1,
+    "start": 1,
+    "focus": 3,
+    "lines": [
+      "In the beginning God created the heaven and the earth.",
+      "And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.",
+      "And God said, Let there be light: and there was light.",
+      "And God saw the light, that it was good: and God divided the light from the darkness.",
+      "And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day."
+    ]
+  },
+  {
+    "book": "Genesis",
+    "chapter": 2,
+    "start": 1,
+    "focus": 3,
+    "lines": [
+      "Thus the heavens and the earth were finished, and all the host of them.",
+      "And on the seventh day God ended his work which he had made; and he rested on the seventh day from all his work which he had made.",
+      "And God blessed the seventh day, and sanctified it: because that in it he had rested from all his work which God created and made."
+    ]
+  },
+  {
+    "book": "Genesis",
+    "chapter": 9,
+    "start": 12,
+    "focus": 13,
+    "lines": [
+      "And God said, This is the token of the covenant which I make between me and you and every living creature that is with you, for perpetual generations:",
+      "I do set my bow in the cloud, and it shall be for a token of a covenant between me and the earth.",
+      "And it shall come to pass, when I bring a cloud over the earth, that the bow shall be seen in the cloud:",
+      "And I will remember my covenant, which is between me and you and every living creature of all flesh; and the waters shall no more become a flood to destroy all flesh.",
+      "And the bow shall be in the cloud; and I will look upon it, that I may remember the everlasting covenant between God and every living creature of all flesh that is upon the earth."
+    ]
+  },
+  {
+    "book": "Genesis",
+    "chapter": 12,
+    "start": 1,
+    "focus": 2,
+    "lines": [
+      "Now the LORD had said unto Abram, Get thee out of thy country, and from thy kindred, and from thy father’s house, unto a land that I will shew thee:",
+      "And I will make of thee a great nation, and I will bless thee, and make thy name great; and thou shalt be a blessing:",
+      "And I will bless them that bless thee, and curse him that curseth thee: and in thee shall all families of the earth be blessed.",
+      "So Abram departed, as the LORD had spoken unto him; and Lot went with him: and Abram was seventy and five years old when he departed out of Haran."
+    ]
+  },
+  {
+    "book": "Exodus",
+    "chapter": 3,
+    "start": 2,
+    "focus": 5,
+    "lines": [
+      "And the angel of the LORD appeared unto him in a flame of fire out of the midst of a bush: and he looked, and, behold, the bush burned with fire, and the bush was not consumed.",
+      "And Moses said, I will now turn aside, and see this great sight, why the bush is not burnt.",
+      "And when the LORD saw that he turned aside to see, God called unto him out of the midst of the bush, and said, Moses, Moses. And he said, Here am I.",
+      "And he said, Draw not nigh hither: put off thy shoes from off thy feet, for the place whereon thou standest is holy ground.",
+      "Moreover he said, I am the God of thy father, the God of Abraham, the God of Isaac, and the God of Jacob. And Moses hid his face; for he was afraid to look upon God."
+    ]
+  },
+  {
+    "book": "Exodus",
+    "chapter": 14,
+    "start": 13,
+    "focus": 14,
+    "lines": [
+      "And Moses said unto the people, Fear ye not, stand still, and see the salvation of the LORD, which he will shew to you to day: for the Egyptians whom ye have seen to day, ye shall see them again no more for ever.",
+      "The LORD shall fight for you, and ye shall hold your peace.",
+      "And the LORD said unto Moses, Wherefore criest thou unto me? speak unto the children of Israel, that they go forward:",
+      "But lift thou up thy rod, and stretch out thine hand over the sea, and divide it: and the children of Israel shall go on dry ground through the midst of the sea."
+    ]
+  },
+  {
+    "book": "Ruth",
+    "chapter": 1,
+    "start": 14,
+    "focus": 16,
+    "lines": [
+      "And they lifted up their voice, and wept again: and Orpah kissed her mother in law; but Ruth clave unto her.",
+      "And she said, Behold, thy sister in law is gone back unto her people, and unto her gods: return thou after thy sister in law.",
+      "And Ruth said, Intreat me not to leave thee, or to return from following after thee: for whither thou goest, I will go; and where thou lodgest, I will lodge: thy people shall be my people, and thy God my God:",
+      "Where thou diest, will I die, and there will I be buried: the LORD do so to me, and more also, if ought but death part thee and me.",
+      "When she saw that she was stedfastly minded to go with her, then she left speaking unto her."
+    ]
+  },
+  {
+    "book": "Psalms",
+    "chapter": 23,
+    "start": 1,
+    "focus": 1,
+    "lines": [
+      "The LORD is my shepherd; I shall not want.",
+      "He maketh me to lie down in green pastures: he leadeth me beside the still waters.",
+      "He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake.",
+      "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.",
+      "Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."
+    ]
+  },
+  {
+    "book": "Psalms",
+    "chapter": 46,
+    "start": 1,
+    "focus": 1,
+    "lines": [
+      "God is our refuge and strength, a very present help in trouble.",
+      "Therefore will not we fear, though the earth be removed, and though the mountains be carried into the midst of the sea;",
+      "Though the waters thereof roar and be troubled, though the mountains shake with the swelling thereof. Selah."
+    ]
+  },
+  {
+    "book": "Proverbs",
+    "chapter": 3,
+    "start": 5,
+    "focus": 5,
+    "lines": [
+      "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
+      "In all thy ways acknowledge him, and he shall direct thy paths.",
+      "Be not wise in thine own eyes: fear the LORD, and depart from evil.",
+      "It shall be health to thy navel, and marrow to thy bones."
+    ]
+  },
+  {
+    "book": "Matthew",
+    "chapter": 5,
+    "start": 13,
+    "focus": 16,
+    "lines": [
+      "Ye are the salt of the earth: but if the salt have lost his savour, wherewith shall it be salted? it is thenceforth good for nothing, but to be cast out, and to be trodden under foot of men.",
+      "Ye are the light of the world. A city that is set on an hill cannot be hid.",
+      "Neither do men light a candle, and put it under a bushel, but on a candlestick; and it giveth light unto all that are in the house.",
+      "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."
+    ]
+  },
+  {
+    "book": "Mark",
+    "chapter": 4,
+    "start": 37,
+    "focus": 39,
+    "lines": [
+      "And there arose a great storm of wind, and the waves beat into the ship, so that it was now full.",
+      "And he was in the hinder part of the ship, asleep on a pillow: and they awake him, and say unto him, Master, carest thou not that we perish?",
+      "And he arose, and rebuked the wind, and said unto the sea, Peace, be still. And the wind ceased, and there was a great calm.",
+      "And he said unto them, Why are ye so fearful? how is it that ye have no faith?",
+      "And they feared exceedingly, and said one to another, What manner of man is this, that even the wind and the sea obey him?"
+    ]
+  },
+  {
+    "book": "Luke",
+    "chapter": 10,
+    "start": 30,
+    "focus": 33,
+    "lines": [
+      "And Jesus answering said, A certain man went down from Jerusalem to Jericho, and fell among thieves, which stripped him of his raiment, and wounded him, and departed, leaving him half dead.",
+      "And by chance there came down a certain priest that way: and when he saw him, he passed by on the other side.",
+      "And likewise a Levite, when he was at the place, came and looked on him, and passed by on the other side.",
+      "But a certain Samaritan, as he journeyed, came where he was: and when he saw him, he had compassion on him,",
+      "And went to him, and bound up his wounds, pouring in oil and wine, and set him on his own beast, and brought him to an inn, and took care of him.",
+      "And on the morrow when he departed, he took out two pence, and gave them to the host, and said unto him, Take care of him; and whatsoever thou spendest more, when I come again, I will repay thee.",
+      "Which now of these three, thinkest thou, was neighbour unto him that fell among the thieves?",
+      "And he said, He that shewed mercy on him. Then said Jesus unto him, Go, and do thou likewise."
+    ]
+  },
+  {
+    "book": "John",
+    "chapter": 15,
+    "start": 9,
+    "focus": 12,
+    "lines": [
+      "As the Father hath loved me, so have I loved you: continue ye in my love.",
+      "If ye keep my commandments, ye shall abide in my love; even as I have kept my Father’s commandments, and abide in his love.",
+      "These things have I spoken unto you, that my joy might remain in you, and that your joy might be full.",
+      "This is my commandment, That ye love one another, as I have loved you.",
+      "Greater love hath no man than this, that a man lay down his life for his friends."
+    ]
+  }
+]
