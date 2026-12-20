@@ -124,3 +124,28 @@ mark{background:#f5e5bf;border-bottom:2px solid #956a32;padding:2px 6px;color:va
  @keyframes breach{0%,100%{transform:scale(1.3) translate(-7%,10%)}50%{transform:scale(1.22) translate(6%,-6%) rotate(-7deg)}}
 }
 @media(max-width:680px){.choices{grid-template-columns:repeat(2,1fr);gap:9px}.choices button{padding:11px 4px;font-size:14px}.choices .portrait{width:74px}.avatarButton .portrait{width:39px}.chooser .brand{margin-bottom:18px}.chooser .primary{margin-top:14px}.speaker .portrait{width:61px}.speaker h3{font-size:21px}.details{font-size:13px}}
+.lesson.card{padding:clamp(16px,3vw,34px);max-width:680px}
+.lesson .speaker{margin:4px 0 18px}
+.lesson progress{margin:10px 0 22px}
+.lesson audio{display:none}
+.player,.listenButton,.readingNow{display:flex;align-items:center;gap:14px}
+.player{border-radius:16px;padding:12px;background:#eff4ed;margin-bottom:18px}
+.listenButton{background:#165143;color:white;border-radius:30px;padding:10px 16px;min-width:108px;gap:6px}
+.listenButton:hover{color:#ffedd1}
+.player input{accent-color:#22634c;min-width:0;flex:1;cursor:pointer}
+.player span{font-size:14px;font-variant-numeric:tabular-nums}
+.readingNow{justify-content:space-between;flex-wrap:wrap;color:#50665b;margin:18px 0}
+.readingNow p{margin:0}
+.textLink{color:#165143;text-decoration:underline;text-underline-offset:4px}
+.reveal h2{font-size:clamp(27px,3vw,35px);margin:18px 0;line-height:1.17}
+.answers{gap:9px;margin:14px 0}
+.answers button{padding:10px 14px;min-height:52px}
+.answers .right,.answers .right[aria-pressed=true]{background:#e2f1e5;border-color:#438863;color:#17452e}
+.answers .right b{background:#246546;color:white}
+.answers .wrong[aria-pressed=true]{background:#fff1df;border-color:#cc8644}
+.answers .wrong b{background:#a8592a}
+.response{scroll-margin-bottom:100px}
+.response .primary{margin:10px 0 0;width:100%}
+.response .feedback{padding:12px}
+.lesson details{background:none;color:#476054;padding:10px 0;margin:10px 0}
+@media(max-width:680px){.player{gap:8px;padding:8px}.listenButton{font-size:14px;min-width:94px}.speaker .portrait{width:54px}main.wrap:has(.lesson){padding-top:12px}.readingNow{font-size:14px}}

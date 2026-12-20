@@ -69,34 +69,63 @@ function Exercise({id,advance,avatar,reviewing=false}:{id:string,advance:(ok:boo
   return options
  })
  const [picked,pick]=useState('')
- const [checked,check]=useState(false)
+ const checked=Boolean(picked)
  const [ready,show]=useState(recall)
  const [playing,play]=useState(false)
  const [failed,fail]=useState(false)
+ const [elapsed,time]=useState(0)
+ const [duration,length]=useState(0)
+ const [fallback,original]=useState(false)
+ const response=React.useRef<HTMLDivElement>(null)
+ const clock=(seconds:number)=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+ useEffect(()=>{
+  if(checked)response.current?.scrollIntoView({block:'nearest',behavior:'smooth'})
+ },[checked])
  const audio=React.useRef<HTMLAudioElement>(null)
  useEffect(()=>{
   const player=audio.current
   if(!player)return
   player.play().catch(()=>play(false))
   return ()=>player.pause()
- },[])
+ },[fallback])
  const ok=picked===correct
  const blank=verse(i).split(new RegExp('\\b'+correct+'\\b','i'))
  return <>
  <div className="speaker"><Avatar index={avatar} active={playing}/><div><small>{recall?'Verse recall':reviewing?'Listen again':'Listen · Part '+(k+1)+' of 3'}</small><h3>{label} · KJV</h3></div></div>
  {!recall&&<>
- <audio ref={audio} controls preload="auto" src={'audio/'+id+'.mp3'} onPlaying={()=>play(true)} onPause={()=>play(false)} onEnded={()=>{play(false);show(true)}} onError={()=>{fail(true);show(true)}}/>
- {failed&&<p>Audio unavailable. Read the passage below.</p>}
- <details open={failed||checked}><summary>Read passage</summary><div className="passage">{lines.map((line,n)=><p key={n}><sup>{first+n}</sup>{line}</p>)}</div></details>
- {!ready&&<button className="primary" onClick={()=>{audio.current?.pause();show(true)}}>Show question</button>}
+ <audio ref={audio} preload="auto" src={(fallback?'audio/':'narration/')+id+'.mp3'}
+  onPlaying={()=>play(true)} onPause={()=>play(false)}
+  onLoadedMetadata={e=>length(e.currentTarget.duration||0)}
+  onTimeUpdate={e=>time(e.currentTarget.currentTime)}
+  onEnded={()=>{play(false);show(true)}}
+  onError={()=>{if(!fallback)original(true);else{fail(true);show(true)}}}/>
+ {!failed&&<div className="player">
+ <button className="listenButton" onClick={()=>{
+  const player=audio.current!
+  if(!player.paused){player.pause();return}
+  if(player.ended)player.currentTime=0
+  player.play().catch(()=>play(false))
+ }}>{playing?<Square/>:<Volume2/>}{playing?'Pause':audio.current?.ended?'Replay':elapsed?'Resume':'Listen'}</button>
+ <input type="range" min="0" max={duration||1} step=".1" value={elapsed} aria-label="Reading position" onChange={e=>{audio.current!.currentTime=Number(e.target.value)}}/>
+ <span>{clock(Math.max(0,duration-elapsed))}</span></div>}
+ {failed&&<p>Read the passage below while audio is unavailable.</p>}
+ {!ready&&<div className="readingNow"><p>The question appears after the reading.</p>
+ <button className="textLink" onClick={()=>{audio.current?.pause();show(true)}}>Go to question</button></div>}
  </>}
  {ready&&<div className="reveal">
  <h2>{recall?'Which word completes the verse?':question[0]}</h2>
  {recall&&<blockquote>{blank[0]}<mark>{picked||'　　　 '}</mark>{blank.slice(1).join(correct)}</blockquote>}
- <div className="answers">{choices.map((word,n)=><button disabled={checked} key={word} aria-pressed={picked===word} onClick={()=>pick(word)}><b>{String.fromCharCode(65+n)}</b>{word}</button>)}</div>
- {checked&&<div role="status" className={ok?'feedback':'feedback retry'}><b>{ok?'That’s right.':'Answer · '+correct}</b><p>{recall?verse(i):label}</p>{!ok&&<span>Added to Review</span>}</div>}
- <button className="primary" disabled={!picked} onClick={()=>{audio.current?.pause();checked?advance(ok):check(true)}}>{checked?(reviewing?'Continue':k<2?'Listen to next part':k===2?'Complete the verse':'Reflect'):'Check answer'}</button>
+ <div className="answers">{choices.map((word,n)=><button disabled={checked} key={word}
+ className={checked?(word===correct?'right':picked===word?'wrong':''):''}
+ aria-pressed={picked===word} onClick={()=>{audio.current?.pause();pick(word)}}>
+ <b>{checked&&word===correct?<Check/>:checked&&word===picked?<X/>:String.fromCharCode(65+n)}</b>{word}</button>)}</div>
+ {checked&&<div ref={response} className="response">
+ <div role="status" className={ok?'feedback':'feedback retry'}><b>{ok?'That’s right.':'Correct answer · '+correct}</b>
+ {!ok&&<p>Saved for review.</p>}</div>
+ <button className="primary" onClick={()=>advance(ok)}>{reviewing?'Continue':k<2?'Next reading':k===2?'Complete the verse':'Reflect'}<ChevronRight/></button>
  </div>}
+ </div>}
+ {!recall&&<details open={failed}><summary>Read along</summary><div className="passage">{lines.map((line,n)=><p key={n}><sup>{first+n}</sup>{line}</p>)}</div></details>}
  </>
 }
 function App(){
@@ -178,7 +207,7 @@ function App(){
  const studying=session||queue.length>0||summary
  if(choosing)return <main className="chooser wrap">
  <div className="brand"><BookOpen/> Selah</div>
- <h1>Choose your companion</h1><p>Pick a character to join you through each reading. You can change it anytime.</p>
+ <h1>Choose your companion</h1><p>Tap a companion to preview it. You can switch at any time.</p>
  <div className="choices">{companions.map((name,i)=><button key={name} aria-pressed={preview===i} onClick={()=>select(i)}>
  <Avatar index={i} active={preview===i}/><b>{name}</b><span>{origins[i]}</span>{preview===i&&<Check/>}</button>)}</div>
  <button className="primary" onClick={()=>{set({...data,avatar:preview});choose(false)}}>Continue with {companions[preview]}</button>
@@ -200,8 +229,8 @@ function App(){
  <div className="layout"><div>
  {page===0&&<>
  <section className="hero"><small>Daily reading · {reference(daily)}</small><h2>{content[daily][0]}</h2>
- <div className="details"><Clock3/> 5 min <span/> 3 readings · 4 questions</div>
- <button className="primary" onClick={()=>launch(daily)}>{data.resume?.i===daily?'Resume lesson':data.done.includes(daily)?'Revisit lesson':'Listen & learn'}<ChevronRight/></button></section>
+ <div className="details"><Clock3/> 3 min <span/> Listen & answer</div>
+ <button className="primary" onClick={()=>launch(daily)}>{data.resume?.i===daily?'Resume lesson':data.done.includes(daily)?'Revisit lesson':'Start lesson'}<ChevronRight/></button></section>
  {data.resume&&data.resume.i!==daily&&<button className="resume" onClick={()=>launch(data.resume!.i)}>Resume {content[data.resume.i][0]}<ChevronRight/></button>}
  <div className="between sectionTitle"><h3>Study path</h3><button onClick={()=>navigate(1)}>All lessons <ChevronRight/></button></div>
  {path([daily,(daily+1)%14,(daily+2)%14])}</>}
@@ -211,7 +240,7 @@ function App(){
  {notes.map(([k,v])=><section className="card entry" key={k}><small>{dateText(+k.split('-')[0],{dateStyle:'medium'})} · {reference(+k.split('-')[1])}</small><p>{v}</p></section>)}</>}
  {page===4&&(!data.saved.length?<div className="card"><Bookmark/><h2>Keep a verse close</h2><p>Use the bookmark on a daily verse to save it here.</p></div>:data.saved.map(i=><section className="card" key={i}><div className="between"><b>{reference(i,true)}</b>{save(i)}</div><blockquote>{verse(i)}</blockquote><button onClick={()=>launch(i)}>Read in context <ChevronRight/></button></section>))}
  </div>{progress()}</div></>}
- <footer>King James Version · <a href="https://github.com/thiagobodruk/bible">Scripture source</a> · Progress stays in this browser</footer>
+ <footer>King James Version · Nigerian English narration by Ezinne (synthetic) · <a href="https://github.com/thiagobodruk/bible">Scripture source</a> · Progress stays in this browser</footer>
  </main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
